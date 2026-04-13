@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Amazon Support Portal — Agent Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amazon+Ember:wght@400;700&family=Unbounded:wght@300;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --amazon-orange: #FF9900;
+      --amazon-dark: #131921;
+      --amazon-mid: #1a2332;
+      --amazon-blue: #146EB4;
+      --card-bg: rgba(255,255,255,0.04);
+      --border: rgba(255,153,0,0.15);
+      --text-primary: #ffffff;
+      --text-muted: rgba(255,255,255,0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--amazon-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 0%, rgba(255,153,0,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 100%, rgba(20,110,180,0.10) 0%, transparent 60%),
+        linear-gradient(160deg, #131921 0%, #0f1923 50%, #0a1018 100%);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,153,0,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,153,0,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    /* Top nav bar */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(19,25,33,0.7);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-logo svg {
+      width: 90px;
+      height: auto;
+    }
+
+    .nav-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amazon-orange);
+      background: rgba(255,153,0,0.1);
+      border: 1px solid rgba(255,153,0,0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .nav-right {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Main layout */
+    main {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+    }
+
+    .login-wrapper {
+      display: flex;
+      gap: 80px;
+      align-items: center;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    /* Left panel - branding */
+    .brand-panel {
+      flex: 1;
+      animation: fadeInLeft 0.8s ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amazon-orange);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-eyebrow::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 2px;
+      background: var(--amazon-orange);
+      border-radius: 2px;
+    }
+
+    .brand-headline {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    .brand-headline span {
+      color: var(--amazon-orange);
+    }
+
+    .brand-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 340px;
+      margin-bottom: 36px;
+    }
+
+    .brand-stats {
+      display: flex;
+      gap: 28px;
+    }
+
+    .stat {
+      border-left: 2px solid var(--amazon-orange);
+      padding-left: 14px;
+    }
+
+    .stat-num {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    /* Right panel - login card */
+    .login-card {
+      width: 380px;
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 40px;
+      backdrop-filter: blur(20px);
+      animation: fadeInRight 0.8s ease 0.15s forwards;
+      opacity: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--amazon-orange), transparent);
+    }
+
+    @keyframes fadeInRight {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .card-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      line-height: 1.5;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* THE LOGIN BUTTON */
+    .btn-login {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      padding: 17px 24px;
+      background: var(--amazon-orange);
+      color: var(--amazon-dark);
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      letter-spacing: 0.01em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-login::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.2s;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(255,153,0,0.35);
+    }
+
+    .btn-login:hover::after {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .btn-login:active {
+      transform: translateY(0);
+    }
+
+    .btn-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .btn-arrow {
+      margin-left: auto;
+      opacity: 0.6;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .btn-login:hover .btn-arrow {
+      transform: translateX(3px);
+      opacity: 1;
+    }
+
+    .secure-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 20px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .secure-note svg {
+      width: 12px;
+      height: 12px;
+      color: #4ade80;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 20px;
+      font-size: 11px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 768px) {
+      .login-wrapper { flex-direction: column; gap: 40px; }
+      .brand-panel { text-align: center; }
+      .brand-eyebrow { justify-content: center; }
+      .brand-desc { margin: 0 auto 36px; }
+      .brand-stats { justify-content: center; }
+      .brand-headline { font-size: 30px; }
+      .login-card { width: 100%; max-width: 380px; }
+      nav { padding: 14px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-layer"></div>
+  <div class="grid-overlay"></div>
+
+  <nav>
+    <div class="nav-logo">
+      <!-- Amazon logo SVG wordmark -->
+      <svg viewBox="0 0 120 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="26" font-family="Arial Black, sans-serif" font-size="26" font-weight="900" fill="#FF9900">amazon</text>
+      </svg>
+      <span class="nav-badge">Agent Portal</span>
+    </div>
+    <div class="nav-right">Internal Use Only</div>
+  </nav>
+
+  <main>
+    <div class="login-wrapper">
+
+      <div class="brand-panel">
+        <div class="brand-eyebrow">Agent Access</div>
+        <h1 class="brand-headline">
+          Welcome to<br/><span>Amazon</span><br/>Support Hub
+        </h1>
+        <p class="brand-desc">
+          Your centralized workspace for managing customer tickets, workflows, and service requests — all in one secure place.
+        </p>
+        <div class="brand-stats">
+          <div class="stat">
+            <div class="stat-num">24/7</div>
+            <div class="stat-label">Availability</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">SSO</div>
+            <div class="stat-label">Secured Login</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">Live</div>
+            <div class="stat-label">Real-time tickets</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <div class="card-title">Agent Sign In</div>
+        <div class="card-subtitle">Access your Amazon support dashboard via your organization credentials.</div>
+
+        <div class="divider">
+          <div class="divider-line"></div>
+          <div class="divider-text">Continue with SSO</div>
+          <div class="divider-line"></div>
+        </div>
+
+        <!--
+          IMPORTANT: Replace the href below with your actual Freshservice SSO URL.
+          Format: https://YOUR-DOMAIN.freshservice.com/login
+          Or with SSO policy: https://YOUR-DOMAIN.freshservice.com/login?sso_policy=POLICY_ID
+        -->
+        <a href="https://testott.freshservice.com/login" class="btn-login">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+            <polyline points="10 17 15 12 10 7"/>
+            <line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          Login with Amazon SSO
+          <svg class="btn-arrow btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+
+        <div class="secure-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Secured by Freshworks SSO
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2025 Amazon Support Portal &nbsp;·&nbsp; Powered by Freshservice &nbsp;·&nbsp; Internal Agent Use Only
+  </footer>
+
+</body>
+</html>
